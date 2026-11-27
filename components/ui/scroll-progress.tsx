@@ -1,31 +1,52 @@
 'use client';
 
-import { useScrollProgress } from '@/hooks/use-scroll-progress';
+import { calculateScrollProgress } from '@/hooks/use-scroll-progress';
+import { useEffect, useRef } from 'react';
 
-/**
- * Fixed 2px progress bar at the top of the viewport.
- * - When progress is null (prefers-reduced-motion): renders a static full-width bar.
- * - When progress is a number [0,1]: animates width in real time.
- * z-index is above navigation (z-sticky = 1020, this uses 9999).
- */
 export function ScrollProgress() {
-    const progress = useScrollProgress();
+    const barRef = useRef<HTMLDivElement>(null);
 
-    if (progress === null) {
-        // Reduced motion: static full-width bar — visible but no animation
-        return (
-            <div
-                aria-hidden="true"
-                className="fixed top-0 left-0 right-0 h-[2px] bg-neutral-600 z-[9999]"
-            />
-        );
-    }
+    useEffect(() => {
+        const bar = barRef.current;
+        if (!bar) return;
+
+        const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+        if (motionQuery.matches) {
+            bar.style.width = '100%';
+            bar.style.backgroundColor = 'var(--color-neutral-600, #52525b)';
+            return;
+        }
+
+        let rafId: number | null = null;
+        const update = () => {
+            rafId = null;
+            const progress = calculateScrollProgress(
+                window.scrollY,
+                document.documentElement.scrollHeight,
+                window.innerHeight
+            );
+            bar.style.width = `${progress * 100}%`;
+        };
+        const onScroll = () => {
+            if (rafId === null) rafId = requestAnimationFrame(update);
+        };
+
+        update();
+        window.addEventListener('scroll', onScroll, { passive: true });
+        window.addEventListener('resize', onScroll, { passive: true });
+        return () => {
+            window.removeEventListener('scroll', onScroll);
+            window.removeEventListener('resize', onScroll);
+            if (rafId !== null) cancelAnimationFrame(rafId);
+        };
+    }, []);
 
     return (
         <div
+            ref={barRef}
             aria-hidden="true"
-            className="fixed top-0 left-0 h-[2px] bg-neutral-600 z-[9999] transition-[width] duration-100 ease-out"
-            style={{ width: `${progress * 100}%` }}
+            className="fixed top-0 left-0 h-[2px] bg-neutral-600 z-[9999]"
+            style={{ width: '0%' }}
         />
     );
 }

@@ -1,5 +1,5 @@
 import { PageWrapper } from '@/components/layout/page-wrapper';
-import { ArrivalOverlay } from '@/components/sections/arrival-overlay';
+import { ArrivalOverlayLoader } from '@/components/sections/arrival-overlay-loader';
 import { Hero } from '@/components/sections/hero';
 import { Building } from '@/components/sections/building';
 import { WorldForge } from '@/components/sections/worldforge';
@@ -11,7 +11,7 @@ export default function HomePage() {
       {/* ArrivalOverlay is a client component rendered as a sibling above the page.
           The homepage already exists beneath it — the overlay introduces the space,
           then lifts. No blocking. No loading screen. */}
-      <ArrivalOverlay />
+      <ArrivalOverlayLoader />
       <PageWrapper enableDesktopBackground>
         <div className="overflow-x-clip">
           <Hero />

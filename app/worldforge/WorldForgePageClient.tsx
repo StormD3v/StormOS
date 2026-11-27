@@ -1,14 +1,14 @@
 'use client';
 
 import { useRef, useState, useEffect } from 'react';
-import { useReducedMotion, motion } from 'framer-motion';
+import { motion } from '@/components/ui/motion-shim';
 import { Container } from '@/components/layout/container';
 import { Button } from '@/components/ui/button';
-import { WaitlistForm } from '@/components/sections/waitlist-form';
+import { LazyWaitlistForm } from '@/components/sections/lazy-forms';
 import { DesktopPageHero } from '@/components/ui/desktop-page-hero';
+import { LazyVideo } from '@/components/ui/lazy-video';
 import { ProjectPager } from '@/components/ProjectPager';
-import { ProjectDrawer } from '@/components/ProjectDrawer';
-import { ProjectSidePanel } from '@/components/ProjectSidePanel';
+import { LazyProjectSidePanel, LazyProjectDrawer } from '@/components/project-nav-lazy';
 import Link from 'next/link';
 
 const reveal = (delay: number) => ({
@@ -32,7 +32,6 @@ const sections = [
 ];
 
 export function WorldForgePageClient() {
-    const reducedMotion = useReducedMotion();
     const waitlistRef = useRef<HTMLDivElement>(null);
 
     function handleJoinClick() {
@@ -55,13 +54,6 @@ export function WorldForgePageClient() {
             <section className="relative pt-40 pb-32 sm:pb-12 px-6 lg:px-0 max-sm:pt-14 max-sm:pb-8 sm:overflow-visible overflow-hidden">
                 <DesktopPageHero src="/images/worldforge-desktop.webp" />
                 <div className="absolute inset-0 bg-gradient-to-br from-accent-purple/12 via-accent-purple/3 to-transparent -z-10 sm:bg-transparent" />
-                <motion.div
-                    className="absolute -top-40 -left-40 w-[600px] h-[600px] bg-accent-purple/8 rounded-full blur-3xl -z-10 sm:hidden"
-                    initial={{ opacity: 0.3 }}
-                    animate={reducedMotion ? { opacity: 0.3 } : { opacity: [0.3, 0.5, 0.3] }}
-                    transition={reducedMotion ? {} : { duration: 12, repeat: Infinity, ease: 'easeInOut' }}
-                    aria-hidden="true"
-                />
                 <Container>
                     <div className="grid sm:grid-cols-2 gap-12 items-center">
                         {/* Left column: label, heading, and text */}
@@ -104,13 +96,9 @@ export function WorldForgePageClient() {
                                 {...reveal(0.24)}
                                 className="sm:hidden mt-10"
                             >
-                                <video
-                                    src="/worldforge-demo-mobile.mp4?v=4"
-                                    autoPlay
-                                    muted
-                                    loop
-                                    playsInline
-                                    preload="metadata"
+                                <LazyVideo
+                                    src="/worldforge-demo-mobile.mp4?v=6"
+                                    poster="/images/worldforge-demo-mobile-poster.webp"
                                     className="mx-auto w-[70%] max-w-[280px] rounded-2xl border border-white/10 shadow-[0_0_40px_rgba(191,90,242,0.15)]"
                                 />
                             </motion.div>
@@ -121,13 +109,9 @@ export function WorldForgePageClient() {
                             {...reveal(0.2)}
                             className="hidden sm:block"
                         >
-                            <video
-                                src="/worldforge-demo.mp4?v=4"
-                                autoPlay
-                                muted
-                                loop
-                                playsInline
-                                preload="metadata"
+                            <LazyVideo
+                                src="/worldforge-demo.mp4?v=5"
+                                poster="/images/worldforge-demo-poster.webp"
                                 className="w-full rounded-2xl border border-white/10 shadow-[0_0_40px_rgba(191,90,242,0.15)]"
                             />
                         </motion.div>
@@ -251,7 +235,7 @@ export function WorldForgePageClient() {
                                 viewport={{ once: true }}
                                 transition={{ duration: 0.5, delay: 0.2 }}
                             >
-                                <WaitlistForm />
+                                <LazyWaitlistForm />
                             </motion.div>
                         </div>
                     </section>
@@ -289,7 +273,7 @@ export function WorldForgePageClient() {
                                 >
                                     Join the First Crossing
                                 </Button>
-                                <Link href="/contact">
+                                <Link href="/contact" prefetch={false}>
                                     <Button size="lg" variant="secondary" className="w-full sm:w-auto">
                                         Get in touch
                                     </Button>
@@ -300,7 +284,7 @@ export function WorldForgePageClient() {
                 </div>
 
                 {/* Sticky side panel */}
-                <ProjectSidePanel sections={sections} links={links} currentSlug="worldforge" />
+                <LazyProjectSidePanel sections={sections} links={links} currentSlug="worldforge" />
             </Container>
 
             {/* Enter WorldForge */}
@@ -343,7 +327,7 @@ export function WorldForgePageClient() {
             </section>
 
             {/* Mobile drawer */}
-            <ProjectDrawer sections={sections} links={links} currentSlug="worldforge" />
+            <LazyProjectDrawer sections={sections} links={links} currentSlug="worldforge" />
         </>
     );
 }

@@ -1,7 +1,7 @@
 'use client';
 
 import Image from 'next/image';
-import { motion } from 'framer-motion';
+import { motion } from '@/components/ui/motion-shim';
 import { Github, Mail } from 'lucide-react';
 import { FaXTwitter } from 'react-icons/fa6';
 import { SiDiscord } from 'react-icons/si';

@@ -1,23 +1,19 @@
 'use client';
 
-import { useReducedMotion, motion } from 'framer-motion';
+import { useIsDesktop, useMediaQuery } from '@/hooks/use-media-query';
 import { Button } from '@/components/ui/button';
 import { LetterGlowSweep } from '@/components/ui/letter-glow-sweep';
 import { MobileBackground } from '@/components/ui/mobile-background';
+import { HeroParticles } from '@/components/sections/hero-particles-loader';
 import Image from 'next/image';
-
-const entrance = (delay: number) => ({
-  initial: { opacity: 0, y: 20 },
-  animate: { opacity: 1, y: 0 },
-  transition: { duration: 0.6, delay, ease: [0.215, 0.61, 0.355, 1] as const },
-});
 
 function scrollTo(id: string) {
   document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' });
 }
 
 export function Hero() {
-  const reducedMotion = useReducedMotion();
+  const reducedMotion = useMediaQuery('(prefers-reduced-motion: reduce)');
+  const isDesktop = useIsDesktop();
 
   return (
     <section
@@ -37,81 +33,24 @@ export function Hero() {
           WebkitMaskImage: 'linear-gradient(to bottom, transparent 0%, black 8%, black 62%, transparent 100%)',
         }}
       >
-        <motion.div
-          className="absolute inset-0"
-          animate={
-            reducedMotion
-              ? {}
-              : {
-                  scale: [1, 1.09, 1],
-                }
-          }
-          transition={
-            reducedMotion
-              ? {}
-              : {
-                  duration: 18,
-                  ease: 'easeInOut',
-                  repeat: Infinity,
-                }
-          }
-          style={{ transformOrigin: 'center' }}
-        >
+        <div className="absolute inset-0 hero-scale">
           <Image
             src="/images/hero-desktop.webp"
             alt=""
             fill
             sizes="100vw"
-            priority
+            loading="lazy"
             className="object-cover object-center pointer-events-none"
           />
-        </motion.div>
+        </div>
       </div>
 
       {/* Desktop floating particles - above background, below scrim */}
-      {!reducedMotion && (
-        <div className="hidden sm:block absolute inset-0 pointer-events-none overflow-hidden" style={{ zIndex: -15 }}>
-          {Array.from({ length: 24 }).map((_, i) => {
-            const isLeft = i % 2 === 0;
-            const leftPos = isLeft ? `${8 + Math.random() * 24}%` : `${68 + Math.random() * 24}%`;
-            const topPos = `${40 + Math.random() * 55}%`;
-            const size = 4 + Math.random() * 2;
-            const duration = 12 + Math.random() * 8;
-            const delay = Math.random() * 5;
-            const color = Math.random() > 0.5 ? 'rgba(167, 139, 250,' : 'rgba(96, 165, 250,';
-            const opacity = 0.5 + Math.random() * 0.5;
-            const floatDistance = 250 + Math.random() * 200;
-            return (
-              <motion.div
-                key={i}
-                className="absolute rounded-full pointer-events-none"
-                style={{
-                  left: leftPos,
-                  top: topPos,
-                  width: `${size}px`,
-                  height: `${size}px`,
-                  backgroundColor: `${color}${opacity})`,
-                  boxShadow: `0 0 10px 2px ${color}${opacity})`,
-                }}
-                animate={{
-                  y: [-floatDistance, -floatDistance - 250],
-                  opacity: [0, opacity, 0],
-                }}
-                transition={{
-                  duration,
-                  delay,
-                  repeat: Infinity,
-                  ease: 'easeOut',
-                }}
-              />
-            );
-          })}
-        </div>
-      )}
+      {isDesktop && !reducedMotion && <HeroParticles />}
 
       {/* Mobile background image with seamless blending */}
       <div className="sm:hidden">
-        <MobileBackground src="/images/hero-mobile.webp" objectPosition="bottom" priority />
+        <MobileBackground src="/images/hero-mobile.webp" objectPosition="bottom" />
       </div>
 
       {/* Ambient glow — near-invisible purple atmosphere */}
@@ -139,32 +78,25 @@ export function Hero() {
           aria-hidden="true"
         />
         {/* Headline */}
-        <motion.h1
+        <h1
           id="hero-headline"
-          {...entrance(0)}
           className="text-5xl sm:text-6xl md:text-7xl lg:text-8xl font-bold mb-8 leading-[1.05] tracking-tight"
         >
           <LetterGlowSweep text="StormD3v" />
-        </motion.h1>
+        </h1>
 
         {/* Subline */}
-        <motion.p
-          {...entrance(0.15)}
-          className="text-xl md:text-2xl mb-12 max-w-xl mx-auto leading-relaxed text-pretty"
-        >
+        <p className="text-xl md:text-2xl mb-12 max-w-xl mx-auto leading-relaxed text-pretty">
           <span className="text-neutral-200 sm:hidden" style={{ textShadow: '0 2px 8px rgba(0,0,0,0.6)' }}>
             Long-term ideas, designed and built inside Storm-OS.
           </span>
           <span className="hidden sm:block text-neutral-400" style={{ textShadow: '0 2px 16px rgba(0,0,0,0.8)' }}>
             Long-term ideas, designed and built inside Storm-OS.
           </span>
-        </motion.p>
+        </p>
 
         {/* CTAs */}
-        <motion.div
-          {...entrance(0.3)}
-          className="flex flex-col sm:flex-row gap-4 justify-center"
-        >
+        <div className="flex flex-col sm:flex-row gap-4 justify-center">
           <Button
             size="lg"
             variant="secondary"
@@ -183,7 +115,7 @@ export function Hero() {
           >
             Get in touch
           </Button>
-        </motion.div>
+        </div>
       </div>
     </section>
   );

@@ -33,6 +33,7 @@ export function ProjectPager({ currentSlug }: ProjectPagerProps) {
     <div className="flex items-center justify-between gap-4 pt-8 border-t border-neutral-800/60 max-sm:pb-10">
       <Link
         href={prevProject.route!}
+        prefetch={false}
         className="flex-1 text-left group"
       >
         <div className="text-sm font-semibold text-neutral-200 text-readable mb-1 group-hover:text-neutral-100 transition-colors whitespace-nowrap">
@@ -45,6 +46,7 @@ export function ProjectPager({ currentSlug }: ProjectPagerProps) {
 
       <Link
         href={nextProject.route!}
+        prefetch={false}
         className="flex-1 text-right group"
       >
         <div className="text-sm font-semibold text-neutral-200 text-readable mb-1 group-hover:text-neutral-100 transition-colors whitespace-nowrap">

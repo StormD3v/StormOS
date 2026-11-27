@@ -1,5 +1,3 @@
-'use client';
-
 import Image from 'next/image';
 import { ArrowUpRight } from 'lucide-react';
 import { cn } from '@/lib/utils';
@@ -94,6 +92,8 @@ export function UnifiedCard({
                         alt=""
                         fill
                         sizes="100%"
+                        loading="lazy"
+                        decoding="async"
                         className="object-cover opacity-70"
                         aria-hidden="true"
                     />

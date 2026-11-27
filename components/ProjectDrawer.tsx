@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { useReducedMotion } from 'framer-motion';
+import { useMediaQuery } from '@/hooks/use-media-query';
 import { ChevronLeft, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { ProjectPager } from '@/components/ProjectPager';
@@ -25,7 +25,7 @@ interface ProjectDrawerProps {
 }
 
 export function ProjectDrawer({ sections, links, currentSlug }: ProjectDrawerProps) {
-  const reducedMotion = useReducedMotion();
+  const reducedMotion = useMediaQuery('(prefers-reduced-motion: reduce)');
   const [isOpen, setIsOpen] = useState(false);
 
   function scrollToSection(id: string) {

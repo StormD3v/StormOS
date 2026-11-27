@@ -1,13 +1,11 @@
 'use client';
 
-import { motion } from 'framer-motion';
-import { useReducedMotion } from 'framer-motion';
+import { motion } from '@/components/ui/motion-shim';
 import { Container } from '@/components/layout/container';
 import { Button } from '@/components/ui/button';
 import { DesktopPageHero } from '@/components/ui/desktop-page-hero';
-import { ProjectSidePanel } from '@/components/ProjectSidePanel';
+import { LazyProjectSidePanel, LazyProjectDrawer } from '@/components/project-nav-lazy';
 import { ProjectPager } from '@/components/ProjectPager';
-import { ProjectDrawer } from '@/components/ProjectDrawer';
 
 const reveal = (delay: number) => ({
     initial: { opacity: 0, y: 24 },
@@ -33,7 +31,6 @@ const links = [
 ];
 
 export function LumiCastPageClient() {
-    const reducedMotion = useReducedMotion();
 
     return (
         <>
@@ -41,13 +38,6 @@ export function LumiCastPageClient() {
             <section className="relative pt-10 max-sm:pt-14 sm:pt-40 pb-32 sm:pb-12 max-sm:pb-8 px-6 sm:overflow-visible overflow-hidden">
                 <DesktopPageHero src="/images/lumicast-desktop.webp" />
                 <div className="absolute inset-0 bg-gradient-to-br from-accent-purple/12 via-accent-purple/3 to-transparent -z-10 sm:bg-transparent" />
-                <motion.div
-                    className="absolute -top-40 -left-40 w-[600px] h-[600px] bg-accent-purple/8 rounded-full blur-3xl -z-10 sm:hidden"
-                    initial={{ opacity: 0.3 }}
-                    animate={reducedMotion ? { opacity: 0.3 } : { opacity: [0.3, 0.5, 0.3] }}
-                    transition={reducedMotion ? {} : { duration: 12, repeat: Infinity, ease: 'easeInOut' }}
-                    aria-hidden="true"
-                />
                 <Container>
                     <div className="max-w-2xl relative">
                         {/* Soft dark radial gradient behind content on mobile */}
@@ -225,11 +215,11 @@ export function LumiCastPageClient() {
                 </div>
 
                 {/* Sticky side panel */}
-                <ProjectSidePanel sections={sections} links={links} currentSlug="lumicast" />
+                <LazyProjectSidePanel sections={sections} links={links} currentSlug="lumicast" />
             </Container>
 
             {/* Mobile drawer */}
-            <ProjectDrawer sections={sections} links={links} currentSlug="lumicast" />
+            <LazyProjectDrawer sections={sections} links={links} currentSlug="lumicast" />
         </>
     );
 }

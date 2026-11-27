@@ -30,7 +30,7 @@ export function Footer({ className }: FooterProps) {
   return (
     <footer
       role="contentinfo"
-      className={cn('bg-neutral-950/80 backdrop-blur-sm sm:bg-neutral-950 sm:backdrop-blur-none border-t border-neutral-800/60', className)}
+      className={cn('bg-neutral-950 sm:bg-neutral-950/80 sm:backdrop-blur-sm border-t border-neutral-800/60', className)}
     >
       {/* Desktop gradient fade at top for soft transition */}
       <div className="hidden sm:block absolute top-0 left-0 right-0 h-10 pointer-events-none -z-10" style={{

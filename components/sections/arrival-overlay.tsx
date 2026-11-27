@@ -1,8 +1,8 @@
 'use client';
 
-import { useEffect, useMemo, useState, useRef } from 'react';
-import { motion, useReducedMotion } from 'framer-motion';
+import { useEffect, useMemo, useState, useRef, type CSSProperties } from 'react';
 import { getLetterDelay } from '@/components/ui/letter-glow-sweep';
+import { useIsMobile, useMediaQuery } from '@/hooks/use-media-query';
 
 interface Particle {
     id: number;
@@ -30,65 +30,39 @@ function generateParticles(count: number): Particle[] {
 
 const LETTERS = 'StormD3v'.split('');
 
-/**
- * ArrivalOverlay
- *
- * The visitor crosses a threshold. The site is already beneath this overlay —
- * it simply introduces the space, then lifts.
- *
- * Normal motion:
- *   near-black → purple atmosphere → particles → StormD3v fades in →
- *   electric pulse left to right → "Built by StormD3v" → overlay fades out
- *
- * Reduced motion: short cross-fade, no particles, no pulse.
- */
 export function ArrivalOverlay() {
-    const reducedMotion = useReducedMotion();
+    const reducedMotion = useMediaQuery('(prefers-reduced-motion: reduce)');
+    const isMobile = useIsMobile();
+    const lightweight = reducedMotion || isMobile;
     const [phase, setPhase] = useState<'visible' | 'exiting' | 'gone'>('visible');
     const overlayRef = useRef<HTMLDivElement>(null);
 
     const particles = useMemo(
-        () => (reducedMotion ? [] : generateParticles(22)),
-        [reducedMotion]
+        () => (lightweight ? [] : generateParticles(22)),
+        [lightweight]
     );
 
-    // Scroll lock and release
     useEffect(() => {
         const lockScroll = () => {
             document.documentElement.style.overflow = 'hidden';
             document.body.style.overflow = 'hidden';
         };
-
         const releaseScroll = () => {
             document.documentElement.style.overflow = '';
             document.body.style.overflow = '';
         };
+        const handleTouchMove = (e: TouchEvent) => e.preventDefault();
+        const handleWheel = (e: WheelEvent) => e.preventDefault();
 
-        const handleTouchMove = (e: TouchEvent) => {
-            e.preventDefault();
-        };
-
-        const handleWheel = (e: WheelEvent) => {
-            e.preventDefault();
-        };
-
-        // Lock scroll immediately when overlay mounts
         lockScroll();
-
-        // Add event listeners to block scroll on the overlay
         const currentOverlay = overlayRef.current;
         if (currentOverlay) {
             currentOverlay.addEventListener('touchmove', handleTouchMove, { passive: false });
-            currentOverlay.addEventListener('wheel', handleWheel, { passive: false } as any);
+            currentOverlay.addEventListener('wheel', handleWheel, { passive: false } as AddEventListenerOptions);
         }
-
-        // Safety timeout to release scroll if intro never completes
-        const safetyTimeout = setTimeout(() => {
-            releaseScroll();
-        }, 10000); // 10 second safety timeout
+        const safetyTimeout = setTimeout(releaseScroll, 10000);
 
         return () => {
-            // Cleanup on unmount
             releaseScroll();
             if (currentOverlay) {
                 currentOverlay.removeEventListener('touchmove', handleTouchMove);
@@ -98,65 +72,58 @@ export function ArrivalOverlay() {
         };
     }, []);
 
-    // Release scroll when phase changes to gone
     useEffect(() => {
         if (phase === 'gone') {
             document.documentElement.style.overflow = '';
             document.body.style.overflow = '';
-            // Scroll to top when intro ends
             window.scrollTo(0, 0);
         }
     }, [phase]);
 
     useEffect(() => {
         if (reducedMotion) {
-            // Short cross-fade only
             const t = setTimeout(() => setPhase('exiting'), 50);
             return () => clearTimeout(t);
         }
-        // Trigger exit after the full sequence: glow (0.8s) + text (0.6s) +
-        // pulse (8 letters × 0.08s + 0.6s = 1.24s) + subtitle (0.3s) + hold (0.5s)
-        // = ~3.4s total, capped at 3.1s so it feels swift not slow
-        const t = setTimeout(() => setPhase('exiting'), 3100);
+        const t = setTimeout(() => setPhase('exiting'), lightweight ? 700 : 3100);
         return () => clearTimeout(t);
-    }, [reducedMotion]);
+    }, [reducedMotion, lightweight]);
+
+    useEffect(() => {
+        if (phase !== 'exiting') return;
+        const t = setTimeout(() => setPhase('gone'), lightweight ? 350 : 600);
+        return () => clearTimeout(t);
+    }, [phase, lightweight]);
 
     if (phase === 'gone') return null;
 
     return (
-        <motion.div
+        <div
             ref={overlayRef}
             aria-hidden="true"
             className="fixed inset-0 z-[99999] flex items-center justify-center overflow-hidden"
-            style={{ backgroundColor: '#0a0a0a', height: '100dvh' }}
-            animate={phase === 'exiting' ? { opacity: 0 } : { opacity: 1 }}
-            transition={
-                phase === 'exiting'
-                    ? { duration: reducedMotion ? 0.3 : 0.55, ease: 'easeOut' }
-                    : { duration: 0 }
-            }
-            onAnimationComplete={() => {
-                if (phase === 'exiting') setPhase('gone');
+            style={{
+                backgroundColor: '#0a0a0a',
+                height: '100dvh',
+                opacity: phase === 'exiting' ? 0 : 1,
+                transition: `opacity ${lightweight ? 0.3 : 0.55}s ease-out`,
+            }}
+            onTransitionEnd={(e) => {
+                if (phase === 'exiting' && e.propertyName === 'opacity') setPhase('gone');
             }}
         >
-            {/* Purple atmospheric glow */}
-            {!reducedMotion && (
-                <motion.div
+            {!lightweight && (
+                <div
                     className="absolute inset-0 pointer-events-none"
                     style={{
-                        background:
-                            'radial-gradient(ellipse 55% 45% at 42% 52%, rgba(191,90,242,0.11) 0%, transparent 70%)',
+                        background: 'radial-gradient(ellipse 55% 45% at 42% 52%, rgba(191,90,242,0.11) 0%, transparent 70%)',
+                        animation: 'overlay-fade-in 0.8s ease-in-out both',
                     }}
-                    initial={{ opacity: 0 }}
-                    animate={{ opacity: 1 }}
-                    transition={{ duration: 0.8, ease: 'easeInOut' }}
-                    aria-hidden="true"
                 />
             )}
 
-            {/* Particles */}
             {particles.map((p) => (
-                <motion.div
+                <div
                     key={p.id}
                     data-particle="true"
                     aria-hidden="true"
@@ -167,77 +134,52 @@ export function ArrivalOverlay() {
                         width: p.size,
                         height: p.size,
                         opacity: p.opacity,
-                    }}
-                    animate={{ x: [0, p.driftX, 0], y: [0, p.driftY, 0] }}
-                    transition={{
-                        duration: p.duration,
-                        repeat: Infinity,
-                        repeatType: 'mirror',
-                        ease: 'easeInOut',
-                    }}
+                        animation: `overlay-drift ${p.duration}s ease-in-out infinite alternate`,
+                        '--dx': `${p.driftX}px`,
+                        '--dy': `${p.driftY}px`,
+                    } as CSSProperties}
                 />
             ))}
 
-            {/* Central identity */}
-            <div className="relative z-10 text-center select-none px-6">
-                {/* "StormD3v" */}
-                <motion.div
-                    initial={{ opacity: 0 }}
-                    animate={{ opacity: 1 }}
-                    transition={{
-                        duration: reducedMotion ? 0.15 : 0.6,
-                        delay: reducedMotion ? 0 : 0.8,
-                        ease: 'easeOut',
-                    }}
-                    className="mb-5"
-                >
-                    <div
-                        className="text-[5rem] sm:text-[6.5rem] md:text-[8rem] font-bold leading-none tracking-tight"
-                        aria-label="StormD3v"
-                    >
+            <div
+                className="relative z-10 text-center select-none px-6"
+                style={{ animation: `overlay-fade-in ${lightweight ? 0.15 : 0.6}s ease-out ${lightweight ? 0 : 0.8}s both` }}
+            >
+                <div className="mb-5" aria-label="StormD3v">
+                    <div className="text-[5rem] sm:text-[6.5rem] md:text-[8rem] font-bold leading-none tracking-tight">
                         {LETTERS.map((letter, i) => (
-                            <motion.span
+                            <span
                                 key={i}
                                 data-pulse-letter="true"
-                                style={{ color: '#a3a3a3' }}
-                                {...(!reducedMotion && {
-                                    animate: {
-                                        color: ['#a3a3a3', '#bf5af2', '#f5f5f5', '#a3a3a3'],
-                                        textShadow: [
-                                            'none',
-                                            '0 0 18px rgba(191,90,242,0.55)',
-                                            '0 0 32px rgba(245,245,245,0.3)',
-                                            'none',
-                                        ],
-                                    },
-                                    transition: {
-                                        duration: 0.55,
-                                        delay: getLetterDelay(i),
-                                        ease: 'easeInOut',
-                                        times: [0, 0.3, 0.62, 1],
-                                    },
-                                })}
+                                className={!lightweight ? 'overlay-letter' : undefined}
+                                style={{
+                                    color: '#a3a3a3',
+                                    ...(lightweight
+                                        ? {}
+                                        : {
+                                            animationDelay: `${getLetterDelay(i)}s`,
+                                            animationDuration: '0.55s',
+                                            animationTimingFunction: 'ease-in-out',
+                                            animationIterationCount: 'infinite',
+                                        }),
+                                }}
                             >
                                 {letter}
-                            </motion.span>
+                            </span>
                         ))}
                     </div>
-                </motion.div>
+                </div>
 
-                {/* "Built by StormD3v" */}
-                <motion.p
-                    className="text-[0.875rem] sm:text-[0.9375rem] tracking-[0.25em] uppercase text-[#E9D5FF]"
-                    initial={{ opacity: 0 }}
-                    animate={{ opacity: 1 }}
-                    transition={{
-                        duration: reducedMotion ? 0.15 : 0.3,
-                        delay: reducedMotion ? 0.05 : 1.95,
-                        ease: 'easeOut',
+                <p
+                    className="text-[0.875rem] sm:text-[0.9375rem] tracking-[0.25em] uppercase"
+                    style={{
+                        color: '#E9D5FF',
+                        animation: `overlay-fade-in ${lightweight ? 0.15 : 0.3}s ease-out ${lightweight ? 0.05 : 1.95}s both`,
                     }}
                 >
                     StormD3v welcomes you.
-                </motion.p>
+                </p>
             </div>
-        </motion.div>
+        </div>
     );
 }

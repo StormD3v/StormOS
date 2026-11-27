@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { useReducedMotion } from 'framer-motion';
+import { useMediaQuery } from '@/hooks/use-media-query';
 import { Button } from '@/components/ui/button';
 import { ProjectPager } from '@/components/ProjectPager';
 
@@ -24,7 +24,7 @@ interface ProjectSidePanelProps {
 }
 
 export function ProjectSidePanel({ sections, links, currentSlug }: ProjectSidePanelProps) {
-  const reducedMotion = useReducedMotion();
+  const reducedMotion = useMediaQuery('(prefers-reduced-motion: reduce)');
   const [activeSection, setActiveSection] = useState<string>('');
 
   function scrollToSection(id: string) {
